@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = env("DATABASE_PROVIDER")
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipType {
+  EINZEL
+  FAMILIE
+  ERMAESSIGT
+}
+
+enum PaymentMethod {
+  SEPA
+  ONLINE
+}
+
+enum ApplicationStatus {
+  PENDING
+  CHECKOUT_PENDING
+  ACTIVE
+  PAYMENT_FAILED
+  CANCELED
+}
+
+model MembershipApplication {
+  id                       String            @id @default(cuid())
+  fullName                 String
+  street                   String
+  postalCode               String
+  city                     String
+  email                    String
+  phone                    String?
+  birthDate                DateTime?
+  membershipType           MembershipType
+  startDate                DateTime
+  paymentMethod            PaymentMethod
+  privacyAccepted          Boolean
+  contactConsent           Boolean
+  privacyVersion           String
+  termsVersion             String
+  consentTimestamp         DateTime
+  consentIp                String?
+  status                   ApplicationStatus @default(PENDING)
+  stripeCustomerId         String?
+  stripeSubscriptionId     String?
+  stripeCheckoutSessionId  String?
+  lastPaymentStatus        String?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+
+  @@index([email])
+  @@index([status])
+}
